@@ -13,6 +13,11 @@ Repo to track configuration files (*.md, skills, MCP, etc.) and personal prefere
   rules/coding/CODE-STYLE.md             # code style rules
   rules/communication/COMMUNICATION-STYLE.md  # chat/response rules
   skills/                                # skills
+.pi/
+  installMacLinux.sh                     # installer for macOS / Linux (bash script)
+  installWindows.ps1                     # installer for Windows
+  agent/AGENTS.md                        # general guidelines and rules for Pi
+  agent/extensions/statusline.ts         # statusline extension
 ```
 
 ## Skills
@@ -83,3 +88,38 @@ It asks about and records, for that project:
 
 It writes an `## Agent skills` block to the project's `CLAUDE.md` (or `AGENTS.md`) and config files under `docs/agents/`.
 Re-run it only to switch issue trackers or start over.
+## Pi
+
+Setup for the [Pi](https://pi.dev) coding agent with a local model. The `.claude` sections above do not apply to Pi.
+
+Install these first:
+
+- Pi
+- llama.cpp
+- Node.js (for `npx`)
+- Git (on Windows, [Git for Windows](https://git-scm.com/download/win), which also gives Pi its bash)
+
+The model is not configured by these scripts. Set it up in Pi yourself.
+
+### Run
+
+```bash
+bash .pi/installMacLinux.sh
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .pi\installWindows.ps1
+```
+
+Each script:
+
+1. Copies `.pi/agent/AGENTS.md` to `~/.pi/agent/AGENTS.md`. **This overwrites an existing file.**
+2. Copies `.pi/agent/extensions/` into `~/.pi/agent/extensions/`.
+3. Downloads the latest [Matt Pocock skills](https://github.com/mattpocock/skills) with `npx skills` and copies them into `~/.pi/agent/skills/`, overwriting same-named skills. Review them, because Pi runs tool calls without asking for approval.
+4. Lists the files.
+
+Re-run the script to update the skills (`npx skills update` does not track them).
+
+`.pi/agent/AGENTS.md` is a separate copy of `.claude/CLAUDE.md` and `.claude/rules/`. A change to one must be repeated in the other.
+
+In Pi, run a skill with `/skill:name`, for example `/skill:grill-me`.
