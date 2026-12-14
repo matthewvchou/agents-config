@@ -12,7 +12,7 @@ Repo to track configuration files (*.md, skills, MCP, etc.) and personal prefere
   statusline.sh                          # statusline script (bash, no jq needed)
   rules/coding/CODE-STYLE.md             # code style rules
   rules/communication/COMMUNICATION-STYLE.md  # chat/response rules
-  skills/                                # skills
+  skills/                                # your own skills (optional)
 .pi/
   installMacLinux.sh                     # installer for macOS / Linux (bash script)
   installWindows.ps1                     # installer for Windows
@@ -22,9 +22,16 @@ Repo to track configuration files (*.md, skills, MCP, etc.) and personal prefere
 
 ## Skills
 
-Some of [Matt Pocock's skills](https://github.com/mattpocock/skills) are installed.
+The install scripts download some of [Matt Pocock's skills](https://github.com/mattpocock/skills). They are not stored in this repo.
+
+To add your own skill, put it in `.claude/skills/<name>/SKILL.md`. The install scripts copy it to `~/.claude/skills/`.
 
 ## Install
+
+Install these first:
+
+- Node.js (for `npx`)
+- Git (on Windows, [Git for Windows](https://git-scm.com/download/win))
 
 Run the script for your operating system. Each script:
 
@@ -32,9 +39,12 @@ Run the script for your operating system. Each script:
 2. Copies `.claude/CLAUDE.md` to `~/.claude/CLAUDE.md` (`%USERPROFILE%\.claude\CLAUDE.md` on Windows).
 3. Copies `.claude/statusline.sh` to `~/.claude/statusline.sh`.
 4. Copies everything under `.claude/rules/` into `~/.claude/rules/`.
-5. Copies everything under `.claude/skills/` into `~/.claude/skills/`.
-6. Creates `~/.claude/settings.json` from `.claude/settings.template.json` if it does not exist. If it exists, merges the template into it (see below).
-7. Lists the installed files.
+5. Creates `~/.claude/settings.json` from `.claude/settings.template.json` if it does not exist. If it exists, merges the template into it (see below).
+6. Downloads the latest [Matt Pocock skills](https://github.com/mattpocock/skills) with `npx skills` into `~/.claude/skills/`.
+7. Copies everything under `.claude/skills/`, if the folder exists, into `~/.claude/skills/`.
+8. Lists the installed files.
+
+Re-run the script to update the Matt Pocock skills.
 
 This makes the rules and skills apply to every project.
 

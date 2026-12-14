@@ -1,9 +1,18 @@
 # Script for Windows PowerShell
-# Copies CLAUDE.md, statusline.sh, rules\, and skills\ from this repo's .claude into %USERPROFILE%\.claude.
+# Copies CLAUDE.md, statusline.sh, and rules\ from this repo's .claude into %USERPROFILE%\.claude.
+# Downloads Matt Pocock's skills with `npx skills` into %USERPROFILE%\.claude\skills, then copies this repo's own skills\ there.
 # Overwrites %USERPROFILE%\.claude\CLAUDE.md, statusline.sh, and same-named files under rules\ and skills\.
+# Requires Node.js (npx), Git for Windows and network access.
 # Creates %USERPROFILE%\.claude\settings.json from settings.template.json, or merges the template into it:
 # template scalars and enabledPlugins overwrite, permissions.deny is a union, other keys are kept.
 $ErrorActionPreference = "Stop"
+
+$mattPocockSkills = @(
+    "code-review", "codebase-design", "diagnosing-bugs", "domain-modeling", "grill-me", "grill-with-docs",
+    "grilling", "handoff", "implement", "implement-spec", "improve-codebase-architecture", "prototype",
+    "research", "retro", "setup-matt-pocock-skills", "tdd", "teach", "to-spec", "to-tickets", "triage",
+    "wayfinder", "writing-for-agents"
+)
 
 # Resolve the source from the script location so it works from any directory.
 $src = $PSScriptRoot
@@ -13,7 +22,6 @@ New-Item -ItemType Directory -Force -Path "$dest\rules", "$dest\skills" | Out-Nu
 Copy-Item -Path "$src\CLAUDE.md" -Destination $dest -Force
 Copy-Item -Path "$src\statusline.sh" -Destination $dest -Force
 Copy-Item -Path "$src\rules\*" -Destination "$dest\rules" -Recurse -Force
-Copy-Item -Path "$src\skills\*" -Destination "$dest\skills" -Recurse -Force
 
 $template = Join-Path $src "settings.template.json"
 $settings = Join-Path $dest "settings.json"
@@ -43,6 +51,15 @@ if (-not (Test-Path $settings)) {
     } catch {
         Write-Warning "Skipped settings.json merge, file left unchanged: $_"
     }
+}
+
+# Runs after the settings merge so a failed download does not block the configuration above.
+npx -y skills@latest add mattpocock/skills -g -a claude-code -s $mattPocockSkills --copy -y
+# $ErrorActionPreference does not cover native commands.
+if ($LASTEXITCODE -ne 0) { throw "npx skills failed with exit code $LASTEXITCODE" }
+# Git does not track empty folders, so skills\ is absent when the repo has no skills of its own.
+if (Test-Path "$src\skills") {
+    Copy-Item -Path "$src\skills\*" -Destination "$dest\skills" -Recurse -Force
 }
 
 Get-ChildItem -Recurse -File "$dest\CLAUDE.md", "$dest\statusline.sh", "$dest\rules", "$dest\skills" | Select-Object -ExpandProperty FullName
