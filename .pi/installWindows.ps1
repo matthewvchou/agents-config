@@ -1,6 +1,7 @@
 # Script for Windows PowerShell
 # Copies AGENTS.md and extensions\ from this repo's .pi\agent into %USERPROFILE%\.pi\agent,
 # then downloads Matt Pocock's skills with `npx skills` into %USERPROFILE%\.pi\agent\skills.
+# Also copies this repo's own skills from .claude\skills into %USERPROFILE%\.pi\agent\skills.
 # Overwrites AGENTS.md and same-named files under extensions\ and skills\ in %USERPROFILE%\.pi\agent.
 # Requires Node.js (npx), Git for Windows and network access. Pi and llama.cpp must be installed separately.
 $ErrorActionPreference = "Stop"
@@ -35,6 +36,10 @@ try {
     Copy-Item -Path "$staging\.agents\skills\*" -Destination "$dest\skills" -Recurse -Force
 } finally {
     Remove-Item -Path $staging -Recurse -Force
+}
+# Git does not track empty folders, so .claude\skills is absent when the repo has no skills of its own.
+if (Test-Path "$src\..\..\.claude\skills") {
+    Copy-Item -Path "$src\..\..\.claude\skills\*" -Destination "$dest\skills" -Recurse -Force
 }
 
 Get-ChildItem -Recurse -File "$dest\AGENTS.md", "$dest\extensions", "$dest\skills" | Select-Object -ExpandProperty FullName
