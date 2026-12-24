@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Script for Linux & MacOS
 # Copies CLAUDE.md, statusline.sh, and rules/ from this repo's .claude into ~/.claude.
-# Downloads Matt Pocock's skills with `npx skills` into ~/.claude/skills, then copies this repo's own skills/ there.
+# Downloads Matt Pocock's skills with `npx skills` into ~/.claude/skills, then copies this repo's own skills from .agents/skills there.
 # Overwrites ~/.claude/CLAUDE.md, ~/.claude/statusline.sh, and same-named files under ~/.claude/rules/ and ~/.claude/skills/.
 # Requires Node.js (npx), git and network access.
 # Creates ~/.claude/settings.json from settings.template.json, or merges the template into it (needs jq):
@@ -51,9 +51,9 @@ fi
 
 # Runs after the settings merge so a failed download does not block the configuration above.
 npx -y skills@latest add mattpocock/skills -g -a claude-code -s "${MATT_POCOCK_SKILLS[@]}" --copy -y
-# Git does not track empty folders, so skills/ is absent when the repo has no skills of its own.
-if [ -d "$src/skills" ]; then
-  cp -R "$src/skills/." "$dest/skills/"
+# Git does not track empty folders, so .agents/skills is absent when the repo has no skills of its own.
+if [ -d "$src/../.agents/skills" ]; then
+  cp -R "$src/../.agents/skills/." "$dest/skills/"
 fi
 
 find "$dest/CLAUDE.md" "$dest/statusline.sh" "$dest/rules" "$dest/skills" -type f
