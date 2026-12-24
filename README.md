@@ -4,6 +4,7 @@ Repo to track configuration files (*.md, skills, MCP, etc.) and personal prefere
 ## Harnesses Tracked
 
 ```
+.agents/skills/      # Own skills, shared by every harness
 .claude/             # Claude Code
 .pi/                 # Pi (Local Agents)
 ```

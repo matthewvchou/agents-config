@@ -1,6 +1,6 @@
 # Script for Windows PowerShell
 # Copies CLAUDE.md, statusline.sh, and rules\ from this repo's .claude into %USERPROFILE%\.claude.
-# Downloads Matt Pocock's skills with `npx skills` into %USERPROFILE%\.claude\skills, then copies this repo's own skills\ there.
+# Downloads Matt Pocock's skills with `npx skills` into %USERPROFILE%\.claude\skills, then copies this repo's own skills from .agents\skills there.
 # Overwrites %USERPROFILE%\.claude\CLAUDE.md, statusline.sh, and same-named files under rules\ and skills\.
 # Requires Node.js (npx), Git for Windows and network access.
 # Creates %USERPROFILE%\.claude\settings.json from settings.template.json, or merges the template into it:
@@ -57,9 +57,9 @@ if (-not (Test-Path $settings)) {
 npx -y skills@latest add mattpocock/skills -g -a claude-code -s $mattPocockSkills --copy -y
 # $ErrorActionPreference does not cover native commands.
 if ($LASTEXITCODE -ne 0) { throw "npx skills failed with exit code $LASTEXITCODE" }
-# Git does not track empty folders, so skills\ is absent when the repo has no skills of its own.
-if (Test-Path "$src\skills") {
-    Copy-Item -Path "$src\skills\*" -Destination "$dest\skills" -Recurse -Force
+# Git does not track empty folders, so .agents\skills is absent when the repo has no skills of its own.
+if (Test-Path "$src\..\.agents\skills") {
+    Copy-Item -Path "$src\..\.agents\skills\*" -Destination "$dest\skills" -Recurse -Force
 }
 
 Get-ChildItem -Recurse -File "$dest\CLAUDE.md", "$dest\statusline.sh", "$dest\rules", "$dest\skills" | Select-Object -ExpandProperty FullName

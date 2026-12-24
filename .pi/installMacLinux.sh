@@ -2,7 +2,7 @@
 # Script for Linux & MacOS
 # Copies AGENTS.md and extensions/ from this repo's .pi/agent into ~/.pi/agent,
 # then downloads Matt Pocock's skills with `npx skills` into ~/.pi/agent/skills.
-# Also copies this repo's own skills from .claude/skills into ~/.pi/agent/skills.
+# Also copies this repo's own skills from .agents/skills into ~/.pi/agent/skills.
 # Overwrites ~/.pi/agent/AGENTS.md and same-named files under ~/.pi/agent/extensions/ and ~/.pi/agent/skills/.
 # Requires Node.js (npx), git and network access. Pi and llama.cpp must be installed separately.
 set -euo pipefail
@@ -27,9 +27,9 @@ staging="$(mktemp -d)"
 trap 'rm -rf "$staging"' EXIT
 (cd "$staging" && npx -y skills@latest add mattpocock/skills -a pi -s "${SKILLS[@]}" --copy -y)
 cp -R "$staging/.agents/skills/." "$dest/skills/"
-# Git does not track empty folders, so .claude/skills is absent when the repo has no skills of its own.
-if [ -d "$src/../../.claude/skills" ]; then
-  cp -R "$src/../../.claude/skills/." "$dest/skills/"
+# Git does not track empty folders, so .agents/skills is absent when the repo has no skills of its own.
+if [ -d "$src/../../.agents/skills" ]; then
+  cp -R "$src/../../.agents/skills/." "$dest/skills/"
 fi
 
 find "$dest/AGENTS.md" "$dest/extensions" "$dest/skills" -type f
